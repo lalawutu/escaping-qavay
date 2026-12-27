@@ -156,7 +156,7 @@
 
     const badge = document.createElement('div');
     badge.className = 'pq-badge';
-    const heartsLeft = typeof scene.lives === 'number' ? scene.lives : 3;
+    const heartsLeft = typeof scene.lives === 'number' ? scene.lives : 5;
     badge.textContent = `第 ${levelNum} 關 · ${choices.length} 選 1 · ❤️ ${heartsLeft}`;
     card.appendChild(badge);
 

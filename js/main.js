@@ -180,7 +180,7 @@ class LevelDesign extends Phaser.Scene {
     this.sandboxPopup = null;
     this.hudUi = null;
     this.bumpG = null; this.boxG = null; this.timerUi = null; this.tutBox = null;
-    this.lives = 3;
+    this.lives = 5;
     this.invuln = 0;
     this.elapsed = 0;
     this._lastTimerSec = -1;
@@ -1240,8 +1240,8 @@ class LevelDesign extends Phaser.Scene {
     const iconOk = this.textures.exists('heart_full') && this.textures.exists('mochi_icon');
     if (!iconOk) {
       // fallback (icons failed to load): drawn hearts top-left, baby goal top-right
-      const R = 22, gap = 56, x0 = 60, y = 78;
-      for (let i = 0; i < 3; i++) this.hudMochi(g, x0 + 8 + i * gap, y, R, { dim: i >= this.lives });
+      const R = 20, gap = 48, x0 = 56, y = 78;
+      for (let i = 0; i < 5; i++) this.hudMochi(g, x0 + 8 + i * gap, y, R, { dim: i >= this.lives });
       if (NS > 0) {
         const rx = SW - 64;
         for (let i = 0; i < NS; i++) this.hudMochi(g, rx - (NS - 1 - i) * gap, 114, R, i < n ? { pink: i % 2 === 0 } : { empty: true });
@@ -1259,7 +1259,7 @@ class LevelDesign extends Phaser.Scene {
         sh.setScale(fit); im.setScale(fit);
         return { im, sh, fit };
       };
-      const hearts = [0, 1, 2].map(i => P ? mkIcon('heart_full', 92 + i * 88, hy, 84) : mkIcon('heart_full', 74 + i * 66, hy, 62));
+      const hearts = [0, 1, 2, 3, 4].map(i => P ? mkIcon('heart_full', 78 + i * 68, hy, 68) : mkIcon('heart_full', 68 + i * 56, hy, 56));
       const goalBg = NS > 0 ? this.add.graphics().setDepth(101) : null;
       const goalTxt = NS > 0 ? this.add.text(0, 114, '', { fontFamily: HUD_FONT, fontSize: P ? '36px' : '26px', fontStyle: 'bold', color: '#4a2c1e' }).setOrigin(0.5).setDepth(103) : null;
       const slots = [];
