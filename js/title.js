@@ -18,6 +18,13 @@ class TitleScreen extends Phaser.Scene {
       const mb = MochiAudio.attachMuteButton(this, P ? 92 : 74, P ? 92 : 62, 60);
       if (P && mb) mb.setScale(1.4);
     }
+    if (window.PortalUI && window.SheetSync) {
+      PortalUI.updateCornerBar();
+      PortalUI.setCornerVisible(true);
+      if (!SheetSync.hasStudentLogin()) {
+        this.time.delayedCall(250, () => PortalUI.openStudentLogin());
+      }
+    }
 
     // painted fallback backdrop + live 3D diorama (renders at depth -1000 once Three.js is ready)
     MenuUI.backdrop(this, 0xf3cdb5, 0xa996cc);

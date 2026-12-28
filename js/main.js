@@ -360,6 +360,9 @@ class LevelDesign extends Phaser.Scene {
     this._doorUnlocked = false;
     this._paiwanGatePassed = false;
     this._paiwanQuizOpen = false;
+    this._quizCorrect = 0;
+    this._quizWrong = 0;
+    if (window.PortalUI) PortalUI.setCornerVisible(false);
     if (window.MochiAudio) {
       MochiAudio.setBgm('stealth');
       this.muteBtn = null;
@@ -1866,12 +1869,25 @@ class LevelDesign extends Phaser.Scene {
         clearBadge.setScale(0.75).setAlpha(0);
         this.tweens.add({ targets: clearBadge, scale: 1, alpha: 1, duration: 300, ease: 'Back.out' });
         this.syncCams();
-        this.time.delayedCall(1200, () => this.finishRun(
+        const goNext = () => this.finishRun(
           nxt,
           nxt === 'EndingScreen'
             ? { result: 'win', level: this.levelKey, time: clearTime, totalTime: totals.time, stars, totalStars: totals.stars, maxStars: totals.maxStars, totalMochis: totals.mochis }
             : undefined
-        ));
+        );
+        this.time.delayedCall(900, () => {
+          if (window.PortalUI && window.SheetSync) {
+            PortalUI.showRankingModal({
+              level: this.levelKey,
+              correctCount: this._quizCorrect || 0,
+              wrongCount: this._quizWrong || 0,
+              stars: stars,
+              timeSec: clearTime,
+            }, goNext);
+          } else {
+            goNext();
+          }
+        });
       } else if (!this.needToastAt || time - this.needToastAt > 2000) {
         this.needToastAt = time;
         if (window.MochiAudio) MochiAudio.play('door_locked', { volume: 0.75 });

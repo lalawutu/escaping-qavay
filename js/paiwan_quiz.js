@@ -157,7 +157,8 @@
     const badge = document.createElement('div');
     badge.className = 'pq-badge';
     const heartsLeft = typeof scene.lives === 'number' ? scene.lives : 5;
-    badge.textContent = `第 ${levelNum} 關 · ${choices.length} 選 1 · ❤️ ${heartsLeft}`;
+    const dialectName = (global.SheetSync && global.SheetSync.getStudent().dialect) || '南排灣';
+    badge.textContent = `${dialectName} · 第 ${levelNum} 關 · ${choices.length} 選 1 · ❤️ ${heartsLeft}`;
     card.appendChild(badge);
 
     const title = document.createElement('h2');
@@ -220,6 +221,7 @@
       if (locked || closed) return;
       if (choice.word === target.word) {
         locked = true;
+        scene._quizCorrect = (scene._quizCorrect || 0) + 1;
         if (global.MochiAudio) {
           global.MochiAudio.play(kind === 'pickup' ? 'rescue' : 'door_unlock', { volume: 0.9 });
         }
@@ -232,11 +234,12 @@
         }, 650);
       } else {
         let alive = true;
+        scene._quizWrong = (scene._quizWrong || 0) + 1;
         if (scene.loseHeartFromQuiz) {
           alive = scene.loseHeartFromQuiz();
         }
         const nextHearts = typeof scene.lives === 'number' ? scene.lives : 0;
-        badge.textContent = `第 ${levelNum} 關 · ${choices.length} 選 1 · ❤️ ${Math.max(0, nextHearts)}`;
+        badge.textContent = `${dialectName} · 第 ${levelNum} 關 · ${choices.length} 選 1 · ❤️ ${Math.max(0, nextHearts)}`;
 
         if (!alive) {
           locked = true;

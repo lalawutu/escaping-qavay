@@ -350,6 +350,49 @@
     },
   ];
 
+  const dialectOverrides = Object.create(null);
+
+  function getActiveDialect() {
+    if (global.SheetSync && global.SheetSync.getStudent) {
+      return global.SheetSync.getStudent().dialect || '南排灣';
+    }
+    return '南排灣';
+  }
+
+  function setDialectOverride(dialect, list) {
+    if (!dialect) return;
+    if (Array.isArray(list) && list.length) {
+      dialectOverrides[dialect] = list.map(function (it, idx) {
+        return {
+          id: it.id || ('custom_' + dialect + '_' + idx),
+          dialect: dialect,
+          book: Number(it.book) || 1,
+          lesson: String(it.lesson || '1'),
+          num: String(it.num || (idx + 1)),
+          mode: it.mode === 'alphabet' ? 'alphabet' : 'vocab',
+          category: it.category || 'custom',
+          word: String(it.word || '').trim(),
+          zh: String(it.zh || '').trim(),
+          audio: String(it.audio || '').trim(),
+          group: it.group || 'custom',
+          distractors: Array.isArray(it.distractors)
+            ? it.distractors
+            : String(it.distractors || '').split('|').map(function (s) { return s.trim(); }).filter(Boolean),
+        };
+      }).filter(function (it) { return it.word; });
+    } else {
+      delete dialectOverrides[dialect];
+    }
+  }
+
+  function getActiveItems(dialect) {
+    const d = dialect || getActiveDialect();
+    if (dialectOverrides[d] && dialectOverrides[d].length) {
+      return dialectOverrides[d];
+    }
+    return PAIWAN_ITEMS;
+  }
+
   const byWord = Object.create(null);
   const byId = Object.create(null);
   for (let i = 0; i < PAIWAN_ITEMS.length; i++) {
@@ -370,8 +413,9 @@
   }
 
   function getItems(filter) {
-    if (!filter) return PAIWAN_ITEMS.slice();
-    return PAIWAN_ITEMS.filter(function (it) {
+    const source = getActiveItems(filter && filter.dialect);
+    if (!filter) return source.slice();
+    return source.filter(function (it) {
       if (filter.book != null && it.book !== filter.book) return false;
       if (filter.lesson != null && it.lesson !== String(filter.lesson)) return false;
       if (filter.mode != null && it.mode !== filter.mode) return false;
@@ -384,8 +428,12 @@
   // Build a multiple-choice question with confusable distractors.
   function buildQuestion(itemOrWordOrId, choiceCount) {
     const count = choiceCount || 3;
+    const active = getActiveItems();
+    const activeByWord = Object.create(null);
+    for (let i = 0; i < active.length; i++) activeByWord[active[i].word] = active[i];
+
     const target = typeof itemOrWordOrId === 'string'
-      ? (byId[itemOrWordOrId] || byWord[itemOrWordOrId])
+      ? (byId[itemOrWordOrId] || activeByWord[itemOrWordOrId] || byWord[itemOrWordOrId])
       : itemOrWordOrId;
     if (!target) return null;
 
@@ -395,7 +443,8 @@
 
     const poolWords = shuffle(target.distractors || []);
     for (let i = 0; i < poolWords.length && picked.length < count; i++) {
-      const cand = byWord[poolWords[i]];
+      const w = poolWords[i];
+      const cand = activeByWord[w] || byWord[w] || { word: w, zh: w, mode: target.mode };
       if (cand && !seen[cand.word]) {
         seen[cand.word] = true;
         picked.push(cand);
@@ -412,6 +461,16 @@
       }
     }
 
+    if (picked.length < count) {
+      const anyPool = shuffle(active);
+      for (let i = 0; i < anyPool.length && picked.length < count; i++) {
+        if (!seen[anyPool[i].word]) {
+          seen[anyPool[i].word] = true;
+          picked.push(anyPool[i]);
+        }
+      }
+    }
+
     return {
       target: target,
       choices: shuffle(picked),
@@ -420,6 +479,12 @@
 
   // Progressive curriculum mapping for Levels 1-5.
   function getPickupPool(levelNum) {
+    const d = getActiveDialect();
+    if (dialectOverrides[d] && dialectOverrides[d].length) {
+      const vocabs = dialectOverrides[d].filter(function (it) { return it.mode !== 'alphabet'; });
+      if (vocabs.length) return vocabs;
+      return dialectOverrides[d];
+    }
     switch (levelNum) {
       case 1:
         return PAIWAN_ITEMS.filter(function (it) {
@@ -442,6 +507,12 @@
   }
 
   function getGatePool(levelNum) {
+    const d = getActiveDialect();
+    if (dialectOverrides[d] && dialectOverrides[d].length) {
+      const alphas = dialectOverrides[d].filter(function (it) { return it.mode === 'alphabet'; });
+      if (alphas.length) return alphas;
+      return dialectOverrides[d];
+    }
     switch (levelNum) {
       case 1:
         return PAIWAN_ITEMS.filter(function (it) {
@@ -478,6 +549,8 @@
     byWord: byWord,
     byId: byId,
     getItems: getItems,
+    getActiveItems: getActiveItems,
+    setDialectOverride: setDialectOverride,
     buildQuestion: buildQuestion,
     getLevelPool: getLevelPool,
     getPickupPool: getPickupPool,
