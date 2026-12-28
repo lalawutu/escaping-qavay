@@ -2,9 +2,9 @@
 
 本遊戲已內建「學生登入（班級／姓名／方言別）」、「教師密碼保護題庫管理」以及「Google Sheet 同步與即時排名」。
 
-## 預設教師密碼
-- 預設密碼：**`qavay2026`**
-- 您可在遊戲畫面的「**🔐 教師管理**」登入後直接修改密碼，並建議同步將 Google Apps Script 裡的 `DEFAULT_TEACHER_PASSWORD` 改成相同密碼。
+## 教師密碼設定
+- 教師密碼不開放於遊戲介面更改或儲存，也不會在畫面顯示提示。
+- 如需修改教師密碼，請直接編輯 [js/sheet_sync.js](js/sheet_sync.js) 的 `TEACHER_PW` 與 [tools/google_apps_script.gs](tools/google_apps_script.gs) 的 `DEFAULT_TEACHER_PASSWORD`（兩處保持一致）。
 
 ---
 

@@ -221,7 +221,7 @@
 
     modal.innerHTML = `
       <h2>🔐 教師題庫管理登入</h2>
-      <p>只有教師憑密碼可置換題庫、設定 Google Sheet 網址與更改密碼。<br>（系統預設密碼：<code>qavay2026</code>，登入後可自行修改）</p>
+      <p>只有教師憑密碼可管理與置換題庫，以及設定 Google Sheet 同步網址。</p>
       <div class="qp-field">
         <label>教師密碼</label>
         <input id="qp-tea-pw" class="qp-input" type="password" placeholder="請輸入教師密碼">
@@ -292,10 +292,6 @@
         <input id="qp-sheet-url" class="qp-input" type="url" placeholder="https://script.google.com/macros/s/.../exec" value="${escapeAttr(sheetUrl)}">
       </div>
       <div class="qp-field">
-        <label>更改教師密碼（留空表示不更改）</label>
-        <input id="qp-new-pw" class="qp-input" type="password" placeholder="輸入新密碼">
-      </div>
-      <div class="qp-field">
         <label>選擇要編輯／置換題庫的方言別</label>
         <select id="qp-edit-dialect" class="qp-select">
           ${global.SheetSync.DIALECTS.map((d) => `<option value="${d}" ${d === activeDialect ? 'selected' : ''}>${d}</option>`).join('')}
@@ -315,7 +311,6 @@
     `;
 
     const urlEl = modal.querySelector('#qp-sheet-url');
-    const newPwEl = modal.querySelector('#qp-new-pw');
     const diaEl = modal.querySelector('#qp-edit-dialect');
     const textEl = modal.querySelector('#qp-bank-text');
     const msgEl = modal.querySelector('#qp-dash-msg');
@@ -357,12 +352,6 @@
 
     modal.querySelector('#qp-save-all').onclick = async () => {
       global.SheetSync.setSheetUrl(urlEl.value);
-      let activePw = currentPw;
-      if (newPwEl.value.trim()) {
-        global.SheetSync.setTeacherPassword(newPwEl.value.trim());
-        activePw = newPwEl.value.trim();
-        newPwEl.value = '';
-      }
       const items = parseCsvText(textEl.value, diaEl.value);
       if (!items.length) {
         msgEl.style.color = '#c0392b';
@@ -371,7 +360,7 @@
       }
       msgEl.style.color = '#5c3a28';
       msgEl.textContent = '儲存中…';
-      const res = await global.SheetSync.saveQuestionsToSheet(diaEl.value, items, activePw);
+      const res = await global.SheetSync.saveQuestionsToSheet(diaEl.value, items, currentPw);
       if (res.ok) {
         msgEl.style.color = '#2e7d32';
         msgEl.textContent = res.source === 'sheet'

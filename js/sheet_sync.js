@@ -3,12 +3,11 @@
   'use strict';
 
   const DIALECTS = ['南排灣', '北排灣', '東排灣', '中排灣'];
-  const DEFAULT_TEACHER_PW = 'qavay2026';
+  const TEACHER_PW = 'qavay2026';
 
   const KEYS = {
     student: 'qavay_student_v1',
     sheetUrl: 'qavay_sheet_url_v1',
-    teacherPw: 'qavay_teacher_pw_v1',
     customBank: 'qavay_custom_bank_v1',
     localScores: 'qavay_local_scores_v1',
   };
@@ -66,27 +65,8 @@
     } catch (e) { /* ignore */ }
   }
 
-  function getTeacherPassword() {
-    try {
-      return (global.localStorage && global.localStorage.getItem(KEYS.teacherPw)) || DEFAULT_TEACHER_PW;
-    } catch (e) {
-      return DEFAULT_TEACHER_PW;
-    }
-  }
-
   function verifyTeacherPassword(pw) {
-    return String(pw || '') === getTeacherPassword();
-  }
-
-  function setTeacherPassword(newPw) {
-    const p = String(newPw || '').trim();
-    if (!p) return false;
-    try {
-      if (global.localStorage) global.localStorage.setItem(KEYS.teacherPw, p);
-      return true;
-    } catch (e) {
-      return false;
-    }
+    return String(pw || '') === TEACHER_PW;
   }
 
   function getCustomBank() {
@@ -139,7 +119,7 @@
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({
           action: 'saveQuestions',
-          password: password || getTeacherPassword(),
+          password: password || '',
           dialect: dialect,
           items: items,
         }),
@@ -234,15 +214,12 @@
 
   global.SheetSync = {
     DIALECTS: DIALECTS,
-    DEFAULT_TEACHER_PW: DEFAULT_TEACHER_PW,
     getStudent: getStudent,
     setStudent: setStudent,
     hasStudentLogin: hasStudentLogin,
     getSheetUrl: getSheetUrl,
     setSheetUrl: setSheetUrl,
-    getTeacherPassword: getTeacherPassword,
     verifyTeacherPassword: verifyTeacherPassword,
-    setTeacherPassword: setTeacherPassword,
     getCustomBank: getCustomBank,
     setCustomBankForDialect: setCustomBankForDialect,
     syncQuestionsFromSheet: syncQuestionsFromSheet,
