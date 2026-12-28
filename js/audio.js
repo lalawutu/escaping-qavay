@@ -407,16 +407,32 @@ const MochiAudio = (() => {
     }
   }
 
+  function playHtmlAudio(url, vol) {
+    if (!url || muted) return;
+    try {
+      const el = new Audio(url);
+      el.volume = vol;
+      activeExtEl = el;
+      const p = el.play();
+      if (p && p.catch) p.catch(() => {});
+    } catch (e) { /* ignore */ }
+  }
+
   function playExternal(url, opts = {}) {
     if (!url || muted) return null;
     unlock();
     stopExternal();
+    const safeUrl = String(url).trim().replace(/ /g, '%20');
     const vol = Math.max(0, Math.min(1, opts.volume ?? 0.95));
     duckBgm(0.32, 1600);
     const ac = ensureContext();
     if (ac && sfxGain) {
-      getBuffer('ext:' + url, url).then((buf) => {
-        if (!buf || muted) return;
+      getBuffer('ext:' + safeUrl, safeUrl).then((buf) => {
+        if (muted) return;
+        if (!buf) {
+          playHtmlAudio(safeUrl, vol);
+          return;
+        }
         if (ac.state === 'suspended') {
           ac.resume().catch(() => {});
         }
@@ -432,25 +448,15 @@ const MochiAudio = (() => {
           src.onended = () => { if (activeExtSrc === src) activeExtSrc = null; };
           src.start();
           return;
-        } catch (e) { /* fall through to HTMLAudio */ }
+        } catch (e) {
+          playHtmlAudio(safeUrl, vol);
+        }
       }).catch(() => {
-        try {
-          const el = new Audio(url);
-          el.volume = vol;
-          activeExtEl = el;
-          const p = el.play();
-          if (p && p.catch) p.catch(() => {});
-        } catch (e) { /* ignore */ }
+        playHtmlAudio(safeUrl, vol);
       });
       return true;
     }
-    try {
-      const el = new Audio(url);
-      el.volume = vol;
-      activeExtEl = el;
-      const p = el.play();
-      if (p && p.catch) p.catch(() => {});
-    } catch (e) { /* ignore */ }
+    playHtmlAudio(safeUrl, vol);
     return true;
   }
 

@@ -179,6 +179,13 @@
     card.appendChild(sub);
 
     const playWord = () => {
+      if (!target.audio) {
+        if (feedback) {
+          feedback.className = 'pq-feedback err';
+          feedback.textContent = `⚠️ 此題（${target.word}）未設定音檔網址`;
+        }
+        return;
+      }
       if (global.MochiAudio && global.MochiAudio.playExternal) {
         global.MochiAudio.playExternal(target.audio, { volume: 0.96 });
       }
