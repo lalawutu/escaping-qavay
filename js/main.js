@@ -1574,7 +1574,7 @@ class LevelDesign extends Phaser.Scene {
 
   update(time, delta) {
     if (this.uiCam) this.syncCams();
-    if (this.sandboxPopupOpen) return;
+    if (this.sandboxPopupOpen || this.state === 'quiz' || this._paiwanQuizOpen) return;
     if (this.keys.R.isDown && this.state !== 'play') { this.scene.restart(this.sandbox ? { acknowledged: true } : undefined); return; }
     const dt = delta / 1000;
     if (this.invuln > 0) {
