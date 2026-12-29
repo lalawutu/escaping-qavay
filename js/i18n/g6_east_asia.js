@@ -198,7 +198,7 @@
       level2_name: '儲藏室層架 · 易混淆音辨別',
       level3_name: '主廚的廚房 · 交通工具詞彙',
       level4_name: '糕點烘焙坊 · 海空與時間地點',
-      level5_name: '皇家甜點殿堂 · 綜合族語逃脫',
+      level5_name: '皇家甜點殿堂 · Boss 終極逃脫',
       msg_gobbled: '被一口吞掉了！',
       msg_level_clear: '第 {n} 關過關！',
       msg_escaped: '逃出來了！',

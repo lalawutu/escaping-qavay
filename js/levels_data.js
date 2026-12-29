@@ -4,11 +4,11 @@
 // Knives: 'col,row,side,slot' on the edge of a FREE cell (side t/b/l/r, slot 0..2) that faces a block.
 // Cats: patrol waypoints as [col,row] cells (one waypoint = stationary sentry that scans left/right).
 const LEVEL_INFO = {
-  Level1: { num: 1, name: 'The Biscuit Cellar', need: 1, next: 'Level2', catSpeed: 1, stars: [35, 65] },
-  Level2: { num: 2, name: 'The Pantry Shelves', need: 2, next: 'Level3', catSpeed: 1.08, stars: [55, 95] },
-  Level3: { num: 3, name: "The Chef's Kitchen", need: 3, next: 'Level4', catSpeed: 1.18, stars: [80, 130] },
-  Level4: { num: 4, name: 'The Pastry Bakery', need: 3, next: 'Level5', catSpeed: 1.24, stars: [100, 160] },
-  Level5: { num: 5, name: 'The Grand Patisserie', need: 3, next: 'EndingScreen', catSpeed: 1.30, stars: [120, 190] },
+  Level1: { num: 1, name: 'The Biscuit Cellar', need: 1, next: 'Level2', catSpeed: 0.78, stars: [45, 80] },
+  Level2: { num: 2, name: 'The Pantry Shelves', need: 2, next: 'Level3', catSpeed: 0.85, stars: [70, 115] },
+  Level3: { num: 3, name: "The Chef's Kitchen", need: 2, next: 'Level4', catSpeed: 0.92, stars: [90, 145] },
+  Level4: { num: 4, name: 'The Pastry Bakery', need: 2, next: 'Level5', catSpeed: 1.00, stars: [110, 170] },
+  Level5: { num: 5, name: 'The Grand Patisserie (Boss)', need: 3, next: 'EndingScreen', catSpeed: 1.25, stars: [130, 210] },
 };
 
 function formatTime(sec) {
@@ -45,14 +45,11 @@ const LEVEL_LAYOUTS = {
       '..................#....F......',
       '..................#...........',
     ],
-    knives: ['8,13,b,1', '12,13,b,1', '18,15,r,1', '20,12,b,0', '22,12,b,2', '17,9,r,1', '11,11,r,1',
-      '8,5,t,1', '17,3,b,1', '14,5,r,1', '23,5,r,1', '6,7,b,1'],
+    knives: ['8,13,b,1', '18,15,r,1', '17,9,r,1', '8,5,t,1', '23,5,r,1'],
     cats: [
       [[5, 15], [16, 15]],
-      [[5, 9], [16, 9], [16, 12], [5, 12]],
       [[21, 9], [29, 9], [29, 12], [21, 12]],
       [[9, 1], [17, 1], [17, 3], [9, 3]],
-      [[26, 6]],
     ],
   },
   Level3: {
@@ -74,17 +71,12 @@ const LEVEL_LAYOUTS = {
       '....................##........',
       '...........S........##..F.....',
     ],
-    knives: ['6,4,l,1', '11,9,l,1', '12,4,r,1', '16,13,l,1', '17,8,r,1', '21,4,l,1', '22,13,r,1', '26,9,l,1',
-      '14,7,b,1', '4,11,b,1', '19,15,t,1', '23,6,r,1', '27,4,r,1', '2,9,r,1', '8,15,t,1', '13,2,b,1', '20,7,b,1'],
+    knives: ['6,4,l,1', '12,4,r,1', '16,13,l,1', '21,4,l,1', '26,9,l,1', '14,7,b,1', '19,15,t,1'],
     cats: [
       [[4, 15], [19, 15]],
       [[23, 15], [30, 15], [30, 10], [26, 10]],
-      [[12, 10], [24, 10]],
-      [[7, 1], [7, 11]],
       [[9, 6], [22, 6]],
-      [[1, 1], [14, 1]],
       [[18, 2], [22, 2], [22, 7], [17, 7]],
-      [[27, 6]],
     ],
   },
   Level4: {
@@ -107,21 +99,16 @@ const LEVEL_LAYOUTS = {
       '............#...#.............',
     ],
     knives: [
-      '4,1,r,1', '8,3,l,1', '12,2,b,1', '18,2,l,1', '22,2,b,1',
-      '11,5,l,1', '19,5,r,1', '13,6,r,1', '17,6,l,1', '23,7,r,1',
-      '4,8,b,1', '26,8,b,1', '8,10,r,1', '22,10,l,1', '11,12,t,1',
-      '19,12,t,1', '7,13,l,1', '23,13,r,1', '12,15,r,1', '18,15,l,1',
+      '4,1,r,1', '12,2,b,1', '22,2,b,1',
+      '11,5,l,1', '23,7,r,1',
+      '4,8,b,1', '26,8,b,1', '11,12,t,1', '18,15,l,1',
     ],
     cats: [
       [[7, 12], [16, 12]],
       [[19, 12], [29, 12], [29, 15], [19, 15]],
       [[10, 8], [20, 8], [20, 10], [10, 10]],
       [[2, 4], [8, 4], [8, 1], [2, 1]],
-      [[11, 4], [19, 4], [19, 6], [11, 6]],
       [[21, 1], [28, 1], [28, 4], [21, 4]],
-      [[2, 8], [5, 8], [5, 10], [2, 10]],
-      [[26, 8]],
-      [[15, 12]],
     ],
   },
   Level5: {

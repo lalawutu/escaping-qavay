@@ -465,7 +465,9 @@ class LevelDesign extends Phaser.Scene {
     this.skins = new Map(); this.skinMode = false; this.skinTotal = 0;
     this.followers = []; this.trail = []; this.fillHeld = 0; this.skinHeld = 0;
     this.fillings = new Map(); this.fillMode = false; this.fillTotal = 0; this.sliderDrag = false;
-    this.fogR = this.fogR || 300;
+    this.baseFogR = 340;
+    this.fogR = this.fogR || this.baseFogR;
+    this.visionBoostMs = 0;
     this.reveal = this.reveal || { walls: false, cats: false, knives: false, fill: false };
     // knife: 10x22 blade on a cell edge (t/b/l/r), 3 slots per edge (key: col,row,side,slot)
     const KL = 22, KW = 10;
@@ -1615,6 +1617,13 @@ class LevelDesign extends Phaser.Scene {
     this.drawPaths();
     if (this.state !== 'play') return;
     if (!this.editorOn) {
+      const targetFog = this.visionBoostMs > 0 ? 580 : (this.baseFogR || 340);
+      if (this.visionBoostMs > 0) this.visionBoostMs = Math.max(0, this.visionBoostMs - delta);
+      if (Math.abs((this.fogR || 340) - targetFog) > 0.5) {
+        this.fogR += (targetFog - this.fogR) * Math.min(1, dt * 5);
+      }
+    }
+    if (!this.editorOn) {
       this.elapsed = (this.elapsed || 0) + Math.min(dt, 0.1);
       this.updateTimerHud();
     }
@@ -1798,6 +1807,10 @@ class LevelDesign extends Phaser.Scene {
         while (this.fillHeld > 0 && this.skinHeld > 0) {
           this.fillHeld--; this.skinHeld--;
           this.spawnFollower();
+        }
+        if (!this.sandbox) {
+          this.visionBoostMs = 8000;
+          this.toast('🌟 答對獎勵：視野放大 8 秒！');
         }
         this.updateHud();
       };
